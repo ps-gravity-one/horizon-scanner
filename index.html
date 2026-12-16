@@ -591,6 +591,19 @@ html body app-trend-create.hs-an.hs-an-mode .main.hs-ta.hs-hyp-on.hs-hyp-on>app-
 .hs-al__c:focus-visible{outline:2px solid var(--focus-ring,#1f6feb);outline-offset:2px}
 .hs-al__tick{font-size:12px;line-height:1}
 @media (forced-colors:active){.hs-al__c{border-color:ButtonText}.hs-al__c.is-on{background:Highlight;color:HighlightText}}
+.hs-hi__sfh section.tile.hs-sf-m>.tile-h{display:none}
+.hs-hi__sfh section.tile.hs-sf-m--first.hs-sf-m--last{padding-bottom:var(--spacing-xxl,24px)}
+.hs-hi__sfh section.tile:not(.xs):not(.hs-sf-m)>.tile-h+.sf-f,.hs-hi__sfh section.tile:not(.xs):not(.hs-sf-m)>.tile-h+.grid2>.sf-f:first-child,.hs-hi__sfh section.tile:not(.xs):not(.hs-sf-m)>.sf-f:first-child,.hs-hi__sfh section.tile:not(.xs):not(.hs-sf-m)>.grid2:first-child>.sf-f:first-child{border-top:0}
+.hs-hi__sfh section.tile.hs-sf-m:not(.hs-sf-m--last){border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
+.hs-hi__sfh section.tile.hs-sf-m:not(.hs-sf-m--first){border-top-left-radius:0;border-top-right-radius:0;padding-top:0;margin-top:calc(-1 * var(--spacing-xxl,24px))}
+.hs-hi__sfh section.tile.hs-sf-m--first>.grid2:first-of-type>.sf-f:first-child,.hs-hi__sfh section.tile.hs-sf-m--first>.sf-f:first-of-type{border-top:0}
+.hs-hi__sfh section.tile[aria-label="Potential harm"],.hs-hi__sfh section.tile[aria-label="Potential contribution"]{display:none !important}
+.hs-hi__sfh .sf>[data-dt-hid]{display:none !important}
+.hs-dt{display:grid;gap:12px;min-width:0}
+.hs-dt__hint{margin:0;color:var(--global-text-tertiary,#667085);font-size:13px;line-height:20px}
+.hs-dt__t{width:100%}
+.hs-dt__add{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.hs-dt .hs-pm__r .c-act .hs-pm__ib{opacity:1}
 /*hs-sf-table: Classification / Likelihood as label|value table, rationale stacked*/
 .hs-hi__sfh section.tile:not(.xs){gap:0}
 .hs-hi__sfh section.tile:not(.xs)>.tile-h{padding-bottom:8px}
@@ -790,6 +803,45 @@ function pnl(r,ds,pid){var T=r.type==="Threat";
  +'<label class="hs-hi__f2"><span class="hs-hi__l">Description</span><textarea class="hs-hi__ta" rows="2" data-hi-desc="'+esc(r.key)+'">'+esc(r.title||"")+'</textarea></label>'
  +'<div class="hs-hi__sfslot" data-sf="'+esc(r.key)+'">'+(window.__hsMk&&window.__hsSF?'':'<button type="button" class="hs-hi__lnk2" data-hi="item" data-i="'+r.i+'">More details: likelihood, relevance and alignments</button>')+'</div></div>'}
 var SF={};
+/*hs-dom-tab: "Affected domains" as 3rd tab in each card (16 Dec 2026, user)*/
+var DTAB={};
+function sfDom(E){var sf=E.el.querySelector(".sf"),tabs=sf&&sf.querySelector(":scope>.ds-subtabs");if(!tabs||!IL)return;var k=E.k,ar=[];try{ar=IL.areas()}catch(_){}
+ var mine=ar.filter(function(a){return a.from===k}),bt=tabs.querySelector(".hs-dt-tab");
+ if(!bt){bt=document.createElement("button");bt.type="button";bt.className="ds-subtab hs-dt-tab";tabs.appendChild(bt)}
+ var lbl="Affected domains"+(mine.length?" ("+mine.length+")":"");if(bt.textContent!==lbl)bt.textContent=lbl;
+ if(tabs.lastElementChild!==bt)tabs.appendChild(bt);
+ var on=!!DTAB[k],pn=sf.querySelector(":scope>.hs-dt");
+ [].forEach.call(sf.children,function(c){if(c===tabs||c===pn)return;if(on){if(!c.hasAttribute("data-dt-hid"))c.setAttribute("data-dt-hid","")}else if(c.hasAttribute("data-dt-hid"))c.removeAttribute("data-dt-hid")});
+ if(on){if(!bt.classList.contains("active")){[].forEach.call(tabs.querySelectorAll(".ds-subtab"),function(x){x.classList.toggle("active",x===bt)})}}
+ else if(bt.classList.contains("active"))bt.classList.remove("active");
+ if(!on){if(pn)pn.remove();return}
+ var TYS=["Objective","Priority","Strategy","Capability","Risk","Vulnerability"],MG=["High","Moderate","Low","Not rated"];
+ var others=ar.filter(function(a){return a.from!==k&&(a.area||"").trim()});
+ var h='<p class="hs-dt__hint">Which organisational domains does this '+((E.item&&E.item.type==="Opportunity")?"opportunity":"threat")+' affect, and by how much?</p>'
+  +(mine.length?'<table class="hs-pm hs-dt__t"><thead><tr><th scope="col">Domain</th><th scope="col">Type</th><th scope="col">Magnitude</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>'
+  +mine.map(function(a){var nm=a.area||"",ty=a.type||"Capability",m=MG.indexOf(a.magnitude)>=0?a.magnitude:"Not rated",ops=domOpts(ty);if(nm&&ops.indexOf(nm)<0)ops=[nm].concat(ops);
+   var mc=m==="High"?"m-hi":m==="Moderate"?"m-mo":m==="Low"?"m-lo":"m-na";
+   return '<tr class="hs-pm__r"><td><select class="hs-pm__cell'+(nm?"":" is-none")+'" data-dt-f="area" data-dt-k="'+esc(a.key)+'" aria-label="Domain"><option value=""'+(nm?"":" selected")+'>Choose a domain</option>'+ops.map(function(o){return '<option'+(o===nm?" selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select></td>'
+    +'<td><select class="hs-pm__cell hs-pm__pill ty" data-dt-f="type" data-dt-k="'+esc(a.key)+'" aria-label="Type for '+esc(nm||"domain")+'">'+TYS.map(function(o){return '<option'+(o===ty?" selected":"")+'>'+o+'</option>'}).join("")+'</select></td>'
+    +'<td><select class="hs-pm__cell hs-pm__pill '+mc+'" data-dt-f="magnitude" data-dt-k="'+esc(a.key)+'" aria-label="Magnitude for '+esc(nm||"domain")+'">'+MG.map(function(o){return '<option'+(o===m?" selected":"")+'>'+o+'</option>'}).join("")+'</select></td>'
+    +'<td class="c-act"><button type="button" class="hs-pm__ib rm" data-dt-rm="'+esc(a.key)+'" aria-label="Remove '+esc(nm||"this domain")+'" title="Remove">×</button></td></tr>'}).join("")+'</tbody></table>'
+   :'<p class="hs-hi__empty">No affected domains for this card yet.</p>')
+  +'<div class="hs-dt__add"><button type="button" class="hs-pm__nb" data-dt-add="1">+ Add affected domain</button>'
+  +(others.length?'<label class="hs-dt__link"><span class="sr-only">Link a domain already used by another card</span><select class="hs-hi__sel" data-dt-link="1"><option value="">Copy from another card…</option>'+others.map(function(a){return '<option value="'+esc(a.key)+'">'+esc(a.area+" · "+(a.type||""))+'</option>'}).join("")+'</select></label>':'')+'</div>';
+ if(!pn){pn=document.createElement("div");pn.className="hs-dt";pn.setAttribute("role","region");pn.setAttribute("aria-label","Affected domains");sf.appendChild(pn);
+  pn.addEventListener("change",function(ev){ev.stopPropagation();var t=ev.target,f=t.getAttribute("data-dt-f"),key=t.getAttribute("data-dt-k");
+   if(f&&key){var o={};o[f]=t.value;if(f==="type")o.area="";try{patchArea(key,o)}catch(_){}sfFocus(E,'[data-dt-f="'+f+'"][data-dt-k="'+key+'"]');return}
+   if(t.hasAttribute("data-dt-link")&&t.value){var src=ar0().find(function(a){return a.key===t.value});if(src){var nk=(IL.keyPrefix?IL.keyPrefix():"r")+"hs"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);IL.areas.update(function(l){return l.concat([{key:nk,area:src.area,type:src.type,magnitude:"Not rated",from:E.k,note:""}])});sfFocus(E,'[data-dt-f="magnitude"][data-dt-k="'+nk+'"]')}}},false);
+  pn.addEventListener("click",function(ev){ev.stopPropagation();var b=ev.target.closest("[data-dt-add],[data-dt-rm]");if(!b)return;
+   if(b.hasAttribute("data-dt-add")){var nk=(IL.keyPrefix?IL.keyPrefix():"r")+"hs"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);IL.areas.update(function(l){return l.concat([{key:nk,area:"",type:"Capability",magnitude:"Not rated",from:E.k,note:""}])});sfFocus(E,'[data-dt-f="area"][data-dt-k="'+nk+'"]');return}
+   var rk=b.getAttribute("data-dt-rm");IL.areas.update(function(l){return l.filter(function(a){return a.key!==rk})});sfFocus(E,'[data-dt-add]')})}
+ if(pn.__h!==h){pn.innerHTML=h;pn.__h=h}}
+function ar0(){try{return IL.areas()}catch(e){return[]}}
+function sfFocus(E,sel){var n=0,ok=0;(function go(){n++;if(E.el.isConnected)sfDom(E);var t=E.el.querySelector(sel),ae=document.activeElement;if(t&&t.isConnected&&ae!==t){if(!ae||ae===document.body||!ae.isConnected||E.el.contains(ae))t.focus()}if(t&&document.activeElement===t)ok++;else ok=0;if(n<25&&ok<4)setTimeout(go,80)})()}
+/*hs-sf-merge: one combined block instead of Classification / Likelihood and timeframe tiles*/
+var MERGE=/^(Classification|Likelihood and timeframe|Likelihood and confidence|Timing and confidence|Value and timing)$/;
+function sfMerge(E){var sf=E.el.querySelector(".sf");if(!sf)return;var tiles=[].filter.call(sf.querySelectorAll(":scope>section.tile:not(.xs)"),function(x){var h=x.querySelector(":scope>.tile-h");return h&&MERGE.test(h.textContent.trim())});
+ tiles.forEach(function(x,i){if(!x.classList.contains("hs-sf-m"))x.classList.add("hs-sf-m");var f=i===0,l=i===tiles.length-1;if(x.classList.contains("hs-sf-m--first")!==f)x.classList.toggle("hs-sf-m--first",f);if(x.classList.contains("hs-sf-m--last")!==l)x.classList.toggle("hs-sf-m--last",l)})}
 /*hs-align-chips: keyboard-accessible chip groups in the Alignments tab*/
 var ALG=[["needs","What is needed to capitalise on it"],["vulnerabilities",["Vulnerabilities affected","Vulnerabilities mitigated"]],["risks",["Enterprise risks","Enterprise risks"]],["capabilities",["Capabilities impacted","Capabilities linked"]],["crime",["Crime domains impacted","Crime domains linked"]]];
 function alOpts(I,lens){try{if(lens==="needs")return (window.__hsWt?window.__hsWt("needs"):[]).map(function(x){return {id:x.id,name:x.label,d:x.definition||""}});return I.objects(lens).map(function(x){return {id:x.id,name:x.name,d:x.description||""}})}catch(e){return[]}}
@@ -826,9 +878,9 @@ function mountSF(box){if(!IL||!window.__hsMk||!window.__hsSF)return;var live={};
   if(!e){var el=document.createElement("div");el.className="hs-hi__sfh";var ref;try{ref=window.__hsMk(window.__hsSF,el)}catch(err){return}
    try{ref.setInput("editable",true);ref.setInput("alignTo",IL.alignTo());ref.setInput("themes",IL.themes());ref.setInput("fieldHistory",IL.fieldHistory());ref.setInput("historyKey","item:"+k)}catch(_){}
    try{ref.instance.patch.subscribe(function(pt){setItem(k,pt)})}catch(_){}
-   e=SF[k]={el:el,ref:ref,item:null};(function(E){el.addEventListener("click",function(ev){if(ev.target.closest(".hs-al"))return;setTimeout(function(){alChips(E)},0)})})(e)}
+   e=SF[k]={el:el,ref:ref,item:null,k:k};(function(E){el.addEventListener("click",function(ev){if(ev.target.closest(".hs-al")||ev.target.closest(".hs-dt"))return;var tb=ev.target.closest(".ds-subtab");if(tb){var mine=tb.classList.contains("hs-dt-tab");DTAB[E.k]=mine;if(mine){[].forEach.call(tb.parentNode.querySelectorAll(".ds-subtab"),function(x){x.classList.toggle("active",x===tb);x.setAttribute("aria-selected",x===tb?"true":"false")})}else{var ob=tb.parentNode.querySelector(".hs-dt-tab");if(ob){ob.classList.remove("active");ob.setAttribute("aria-selected","false")}setTimeout(function(){tb.classList.add("active")},0)}}setTimeout(function(){alChips(E);sfMerge(E);sfDom(E)},0)})})(e)}
   if(e.item!==it){e.item=it;try{e.ref.setInput("item",it);e.ref.changeDetectorRef.detectChanges()}catch(_){}}
-  alChips(e);
+  alChips(e);sfMerge(e);sfDom(e);
   if(e.el.parentNode!==slot){var ae=document.activeElement,had=ae&&e.el.contains(ae);slot.appendChild(e.el);if(had)try{ae.focus()}catch(_){}}});
  Object.keys(SF).forEach(function(k){if(!live[k]){try{SF[k].ref.destroy()}catch(_){}delete SF[k]}})}
 function setItem(k,o){try{IL.items.update(function(l){return l.map(function(p){return p.key===k?Object.assign({},p,o):p})})}catch(_){}}
@@ -837,6 +889,7 @@ function imp(){if(!IL)return "";var rows=[],ar=[];try{rows=IL.toRows();ar=IL.are
  var PLUS='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
  var h='<div class="hs-hi"><div class="hs-hi__hd"><h3 class="hs-hyp__sub">Threats and opportunities <span class="n">('+rows.length+')</span></h3><button type="button" class="hs-hi__add" data-hi="additem">'+PLUS+'Add</button></div><p class="hs-hi__hint">If this development occurs, what could go wrong or right for the organisation?</p>';
  h+=rows.length?'<ul class="hs-hi__cards">'+rows.map(function(r){var n=cnt(r.key),op=!!OPEN[r.key],pid="hs-hi-p-"+r.i;/*hs-hi-acc: cards expand in place (16 Dec 2026, user)*/return '<li class="hs-hi__it'+(op?" is-open":"")+'"><button type="button" class="hs-hi__card" data-hi="tog" data-k="'+esc(r.key)+'" aria-expanded="'+op+'" aria-controls="'+pid+'"><span class="hs-hi__code">'+esc(r.code)+'</span><span class="hs-hi__type '+(r.type==="Threat"?"t":"o")+'">'+esc(r.type)+'</span><span class="hs-hi__txt"><b>'+esc(r.title||"No description")+'</b><span>'+n+' affected '+(n===1?"domain":"domains")+'</span></span>'+CHEV+'</button>'+(op?pnl(r,ar.filter(function(x){return x.from===r.key}),pid):'')+'</li>'}).join("")+'</ul>':'<p class="hs-hi__empty">No threats or opportunities yet.</p>';
+ return h+'</div>';/*hs-no-overall-domains: domains live in each card's tab (16 Dec 2026, user)*/
  h+='</div><div class="hs-hi"><div class="hs-hi__hd"><h3 class="hs-hyp__sub">Affected domains <span class="n">('+ar.length+')</span></h3></div><p class="hs-hi__hint">Identify which organisational domains are affected by each consequence and rate the magnitude of impact.</p>';
  var rows0=[];try{rows0=IL.toRows()}catch(e){}var TY=["Objective","Priority","Strategy","Capability","Risk","Vulnerability"],seen=[];ar.forEach(function(a){var ty=a.type||"Other";if(seen.indexOf(ty)<0)seen.push(ty)});
  var grp=TY.filter(function(x){return seen.indexOf(x)>=0}).concat(seen.filter(function(x){return TY.indexOf(x)<0}));
@@ -900,7 +953,7 @@ function domOpts(ty){try{var st=IL&&IL.store;if(!st||!DMAP[ty])return [];return 
 function patchArea(k,o){IL.areas.update(function(l){return l.map(function(p){return p.key===k?Object.assign({},p,o):p})})}
 function addTyped(ty){if(!IL||!ty)return;var key=(IL.keyPrefix?IL.keyPrefix():"r")+"hs"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);IL.areas.update(function(l){return l.concat([{key:key,area:"",type:ty,magnitude:"Not rated",from:"",note:""}])});var ix=IL.areas().findIndex(function(x){return x.key===key});FMAG='[data-hi-dom="'+key+'"]'}
 function click(e){var box=e.currentTarget,el;
- if((el=e.target.closest("[data-hi]"))&&IL){var a=el.getAttribute("data-hi"),ix=+el.getAttribute("data-i");if(a==="tog"){var tk=el.getAttribute("data-k");OPEN[tk]=!OPEN[tk];render(box,'[data-hi="tog"][data-k="'+tk.replace(/"/g,'\\"')+'"]');return}if(a==="type"){var yk=el.getAttribute("data-k"),yv=el.getAttribute("data-v");setItem(yk,{type:yv});setTimeout(function(){render(box,'[data-hi="type"][data-k="'+yk.replace(/"/g,'\\"')+'"][data-v="'+yv+'"]')},80);return}try{if(a==="gtog"){var gt=el.getAttribute("data-t");GCOL[gt]=!GCOL[gt];render(box,'[data-hi="gtog"][data-t="'+gt+'"]');return}if(a==="rmarea"){var rk=el.getAttribute("data-k");IL.areas.update(function(l){return l.filter(function(p){return p.key!==rk})});return}if(a==="addtyped"){addTyped(el.getAttribute("data-t"));return}if(a==="additem")IL.addItem();else if(a==="addarea")IL.addArea();else if(a==="item")IL.openItem(ix);else if(a==="area")IL.openArea(ix)}catch(_){}return}
+ if((el=e.target.closest("[data-hi]"))&&IL){var a=el.getAttribute("data-hi"),ix=+el.getAttribute("data-i");if(a==="tog"){var tk=el.getAttribute("data-k");OPEN[tk]=!OPEN[tk];render(box,'[data-hi="tog"][data-k="'+tk.replace(/"/g,'\\"')+'"]');return}if(a==="type"){var yk=el.getAttribute("data-k"),yv=el.getAttribute("data-v");setItem(yk,{type:yv});setTimeout(function(){render(box,'[data-hi="type"][data-k="'+yk.replace(/"/g,'\\"')+'"][data-v="'+yv+'"]')},80);return}try{if(a==="gtog"){var gt=el.getAttribute("data-t");GCOL[gt]=!GCOL[gt];render(box,'[data-hi="gtog"][data-t="'+gt+'"]');return}if(a==="rmarea"){var rk=el.getAttribute("data-k");IL.areas.update(function(l){return l.filter(function(p){return p.key!==rk})});return}if(a==="addtyped"){addTyped(el.getAttribute("data-t"));return}if(a==="additem"){/*hs-inline-add: new card opens below, others collapse*/var nk=(IL.keyPrefix?IL.keyPrefix():"r")+"hs"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),nb={};try{nb=IL.newItem()||{}}catch(_){}IL.items.update(function(l){return l.concat([Object.assign({key:nk,type:"Threat",title:""},nb)])});Object.keys(OPEN).forEach(function(x){delete OPEN[x]});OPEN[nk]=true;var sel='[data-hi-desc="'+nk+'"]';render(box,sel);setTimeout(function(){var t=box.querySelector(sel);if(t){try{t.focus({preventScroll:true})}catch(_){t.focus()}var li=t.closest(".hs-hi__it");(li||t).scrollIntoView({block:"start",behavior:"smooth"})}},60);return}else if(a==="addarea")IL.addArea();else if(a==="item")IL.openItem(ix);else if(a==="area")IL.openArea(ix)}catch(_){}return}
  if((el=e.target.closest("[data-hyp-add]"))){ST.list.push({title:"",statement:"",scores:{},threats:[],opps:[]});ST.sel=ST.list.length-1;save();render(box,'.hs-hyp__item.is-on [data-hyp-f="statement"]');sync(box.parentNode);return}
  if((el=e.target.closest("[data-hyp-sel]"))){var i=+el.getAttribute("data-hyp-sel");ST.sel=ST.sel===i?-1:i;save();render(box,'[data-hyp-sel="'+i+'"]');return}
  if((el=e.target.closest("[data-hyp-sc]"))){var h=ST.list[ST.sel],l=el.getAttribute("data-hyp-sc"),k=+el.getAttribute("data-k");if(h.scores[l]===k)delete h.scores[l];else h.scores[l]=k;save();render(box,'[data-hyp-sc="'+l.replace(/"/g,'\\"')+'"][data-k="'+k+'"]');return}
@@ -1060,13 +1113,14 @@ html body .hs-hi__dl .hs-hi__sel{flex:0 0 180px;max-width:180px}
 html body .hs-hi__lnk2{border:0;background:none;padding:0;font:inherit;font-size:14px;color:#0b5cd5;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html body .hs-hi__seg button:focus-visible,html body .hs-hi__ta:focus-visible,html body .hs-hi__lnk2:focus-visible{outline:2px solid #1e79ff;outline-offset:2px}
 </style><style>/*hs-rev-ver*/
-app-trend-create .head-acts .hs-rv{display:inline-flex;align-items:center;gap:8px}
+app-trend-create .head-acts .hs-rv{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .hs-rv__lab{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#eef4ff;color:#1d4ed8;font-size:13px;line-height:20px;font-weight:500;white-space:nowrap}
 .hs-rv__lab.is-cur{background:#f2f4f7;color:#344054}
-.hs-rv__sel{height:36px;max-width:240px;padding:0 32px 0 12px;border:1px solid var(--global-border-default,#d0d5dd);border-radius:999px;background:#fff;font:inherit;font-size:14px;color:#101828}
+.hs-rv__sel{height:36px;width:200px;max-width:200px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;padding:0 32px 0 12px;border:1px solid var(--global-border-default,#d0d5dd);border-radius:999px;background:#fff;font:inherit;font-size:14px;color:#101828}
 .hs-rv__sel:focus-visible{outline:2px solid #1f6feb;outline-offset:2px}
 .hs-rv .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 .hs-rv-view{display:grid;gap:20px}
+html body app-trend-create .main>[data-rv-hid],html body app-trend-create.hs-an .main>fieldset.ro-set[data-rv-hid]{display:none !important}
 .hs-rv-view__bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:#eef4ff;color:#1e3a8a;font-size:14px}
 .hs-rv-view__bar b{font-weight:600}
 .hs-rv-view__bar button{margin-left:auto}
@@ -1077,39 +1131,52 @@ app-trend-create .head-acts .hs-rv{display:inline-flex;align-items:center;gap:8p
 .hs-rv-view .none{color:#98a2b3}
 @media(max-width:700px){.hs-rv-view dl{grid-template-columns:1fr}.hs-rv-view dd{border-top:0;padding-top:0}}
 </style><script>/*hs-rev-ver*/(function(){
-var t=0,VIEW=null,LT=null;
+var t=0,VIEW=null,LT=null,LM=null;
 function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function day(d){if(!d)return "";var x=new Date(d);return isNaN(x)?String(d):x.toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})}
-function versions(){var tc=window.__hsTC;if(!tc||!tc.store)return null;try{var id=tc.trendId();if(id==null)return null;if(LT!==id){LT=id;VIEW=null}var vs=tc.store.analysisVersions(id)||[];
- return vs.map(function(v,k){return {k:String(k),name:"Version "+(v.version!=null?v.version:k+1),a:v.a,cur:!!v.current,when:day(v.a&&(v.a.approvedAt||v.a.submittedAt||v.a.updatedAt))}}).reverse()}catch(e){return null}}
+function versions(){var tc=window.__hsTC;if(!tc||!tc.store)return null;try{var id=tc.trendId();if(id==null)return null;if(LT!==id){LT=id;VIEW=null}var st=tc.store,L=[];
+ (st.analysisVersions?st.analysisVersions(id)||[]:[]).forEach(function(v){L.push({a:v.a,cur:!!v.current,tag:v.current?"approved":"superseded"})});
+ (st.assessmentsFor?st.assessmentsFor(id)||[]:[]).filter(function(a){return !a.fromGame&&/^(Submitted|Reviewed|In review|Returned)$/.test(a.status)&&!L.some(function(x){return x.a===a||(x.a&&x.a.id&&x.a.id===a.id)})}).forEach(function(a){L.push({a:a,cur:false,tag:a.status==="Submitted"?"in review":a.status.toLowerCase()})});
+ function ts(a){return new Date(a&&(a.approvedAt||a.submittedAt||a.updatedAt)||0).getTime()||0}
+ L.sort(function(x,y){return ts(x.a)-ts(y.a)});
+ return L.map(function(v,k){var a=v.a||{};return {k:String(a.id||k),name:"Version "+(k+1),a:a,cur:v.cur,tag:v.tag,who:a.owner||a.assessor||"",when:day(a.approvedAt||a.submittedAt||a.updatedAt)}}).reverse()}catch(e){return null}}
 function row(l,v){v=v==null?"":String(v).trim();return '<dt>'+esc(l)+'</dt><dd'+(v?'':' class="none"')+'>'+esc(v||"Not recorded")+'</dd>'}
-function view(v){var a=v.a||{},f=a.findings||{},ind=(f.indicators||[]).filter(function(x){return String(x).trim()});
- return '<div class="hs-rv-view__bar" role="status"><span>You are viewing <b>'+esc(v.name)+'</b>'+(v.when?' from '+esc(v.when):'')+(v.cur?' (current approved version)':'')+'. It is read-only.</span><button type="button" class="btn btn--white" data-rv="back">Back to current draft</button></div>'
+function view(v,mode){var a=v.a||{},f=a.findings||{},ind=(f.indicators||[]).filter(function(x){return String(x).trim()});
+ if(mode==="resp")return '<div class="hs-rv-view__bar" role="status"><span>You are viewing the response in <b>'+esc(v.name)+'</b>'+(v.when?' from '+esc(v.when):'')+(v.who?' by '+esc(v.who):'')+(v.tag?' ('+esc(v.tag)+')':'')+'. It is read-only.</span><button type="button" class="btn btn--white" data-rv="back">Back to current draft</button></div>'
+  +'<div class="card sec"><div class="sec-head"><h2 class="h" id="hs-rv-h" tabindex="-1">Response · '+esc(v.name)+'</h2><p class="hint">'+esc([v.when,v.who,a.status||""].filter(Boolean).join(" · "))+'</p></div><dl>'
+  +row("Recommended response",f.response)+row("What to monitor",ind.join("\n"))+row("Why it changed",a.changeRationale)+'</dl></div>';
+ return '<div class="hs-rv-view__bar" role="status"><span>You are viewing <b>'+esc(v.name)+'</b>'+(v.when?' from '+esc(v.when):'')+(v.who?' by '+esc(v.who):'')+(v.tag?' ('+esc(v.tag)+')':'')+'. It is read-only.</span><button type="button" class="btn btn--white" data-rv="back">Back to current draft</button></div>'
  +'<div class="card sec"><div class="sec-head"><h2 class="h" id="hs-rv-h" tabindex="-1">'+esc(v.name)+'</h2><p class="hint">'+esc([v.when,a.owner||a.assessor||"",a.status||""].filter(Boolean).join(" · "))+'</p></div><dl>'
- +row("Future development",a.development)+row("Relevance",a.relevance)+row("Likelihood",a.likelihood)+row("Time horizon",a.horizon)+row("Confidence",a.confidence)
+ +row("Future development",a.development)+row("Relevance",a.relevance)+row("Likelihood",a.likelihood)+row("Time horizon",a.horizon?(/^[0-9]/.test(a.horizon)?a.horizon+(/^0\D1$/.test(a.horizon)?" year":" years"):a.horizon):"")+row("Confidence",a.confidence)
  +row("Rationale",a.rationale)+row("Recommended response",f.response)+row("What to monitor",ind.join("\n"))+row("Why it changed",a.changeRationale)+'</dl></div>'}
-function hideRest(main,on){[].forEach.call(main.children,function(c){if(c.classList.contains("hs-rv-view"))return;if(on){if(!c.hidden&&/^(SECTION|FIELDSET)$/.test(c.tagName)||c.classList.contains("card")){if(!c.hidden){c.hidden=true;c.setAttribute("data-rv-hid","")}}}else if(c.hasAttribute("data-rv-hid")){c.hidden=false;c.removeAttribute("data-rv-hid")}})}
+function hideRest(main,on){[].forEach.call(main.children,function(c){if(c.classList.contains("hs-rv-view"))return;if(on){if((/^(SECTION|FIELDSET)$/.test(c.tagName)||c.classList.contains("card"))&&!c.hasAttribute("data-rv-hid"))c.setAttribute("data-rv-hid","")}else if(c.hasAttribute("data-rv-hid"))c.removeAttribute("data-rv-hid")})}
 function run(){t=0;document.querySelectorAll("app-trend-create").forEach(function(tc){
  var acts=tc.querySelector("header.ds-page-head .head-acts"),main=tc.querySelector(".main"),box=acts&&acts.querySelector(":scope>.hs-rv"),pv=main&&main.querySelector(":scope>.hs-rv-view");
- var isRev=!!(main&&main.querySelector(":scope>section.hs-vh")),vs=isRev?versions():null;
- if(!acts||!main||!isRev||!vs){if(box)box.remove();if(pv)pv.remove();if(main)hideRest(main,false);if(!isRev)VIEW=null;return}
+ var isRev=!!(main&&main.querySelector(":scope>section.hs-vh")),isResp=!isRev&&!!(main&&main.querySelector(":scope>section.hs-rh")),mode=isRev?"rev":isResp?"resp":null;
+ if(mode!==LM){LM=mode;VIEW=null}
+ var vs=mode?versions():null;
+ if(!acts||!main||!mode||!vs){if(box)box.remove();if(pv)pv.remove();if(main)hideRest(main,false);if(!mode)VIEW=null;return}
  var cur=VIEW!=null?vs.find(function(v){return v.k===VIEW}):null;if(VIEW!=null&&!cur)VIEW=null;
- var h='<span class="hs-rv__lab'+(cur?'':' is-cur')+'" aria-live="polite">'+(cur?'Viewing '+esc(cur.name)+(cur.when?' · '+esc(cur.when):''):'Viewing current draft')+'</span>'
+ var h='<span class="hs-rv__lab'+(cur?'':' is-cur')+'" aria-live="polite">'+(cur?'Viewing '+esc(cur.name):'Viewing current draft')+'</span>'
   +'<label class="sr-only" for="hs-rv-sel">Version to view</label><select id="hs-rv-sel" class="hs-rv__sel" data-rv="sel"><option value="">Current draft</option>'
-  +vs.map(function(v){return '<option value="'+v.k+'"'+(cur&&cur.k===v.k?' selected':'')+'>'+esc(v.name+(v.when?" · "+v.when:"")+(v.cur?" (approved)":""))+'</option>'}).join("")+'</select>';
+  +vs.map(function(v){return '<option value="'+v.k+'"'+(cur&&cur.k===v.k?' selected':'')+'>'+esc(v.name+(v.when?" · "+v.when:"")+(v.who?" · "+v.who:"")+(v.tag?" ("+v.tag+")":""))+'</option>'}).join("")+'</select>';
  if(!box){box=document.createElement("div");box.className="hs-rv";var pb=[].find.call(acts.querySelectorAll(":scope>button"),function(b){return b.textContent.trim()==="Preview"});acts.insertBefore(box,pb||acts.firstChild);
   box.addEventListener("change",function(e){if(!e.target.matches('[data-rv="sel"]'))return;VIEW=e.target.value||null;run();var f=document.getElementById("hs-rv-sel");if(f)f.focus()})}
  if(box.__h!==h){var hadF=document.activeElement&&box.contains(document.activeElement);box.innerHTML=h;box.__h=h;if(hadF){var f=document.getElementById("hs-rv-sel");if(f)f.focus()}}
- if(cur){var vh=view(cur);if(!pv){pv=document.createElement("section");pv.className="hs-rv-view";pv.setAttribute("aria-labelledby","hs-rv-h");main.insertBefore(pv,main.firstChild);
+ if(cur){var vh=view(cur,mode);if(!pv){pv=document.createElement("section");pv.className="hs-rv-view";pv.setAttribute("aria-labelledby","hs-rv-h");main.insertBefore(pv,main.firstChild);
    pv.addEventListener("click",function(e){if(e.target.closest('[data-rv="back"]')){VIEW=null;run();var f=document.getElementById("hs-rv-sel");if(f)f.focus()}})}
   if(pv.__h!==vh){pv.innerHTML=vh;pv.__h=vh}hideRest(main,true)}
  else{if(pv)pv.remove();hideRest(main,false)}})}
 function sch(){if(!t)t=setTimeout(run,60)}
-new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].target;if(n.closest&&(n.closest(".hs-rv")||n.closest(".hs-rv-view")))continue;sch();return}}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].target;if(n.closest&&(n.closest(".hs-rv")||n.closest(".hs-rv-view")))continue;if(n.nodeType===1&&n.hasAttribute&&n.hasAttribute("data-rv-hid")&&ms[i].type!=="childList")continue;sch();return}}).observe(document.documentElement,{childList:true,subtree:true});
 sch()})();</script><style>/*hs-sf-trim (16 Dec 2026, user): hide Threat/Opportunity assessment summary, Exposure controls and response, Biggest impact and Overall consequence inside the T/O card*/
 .hs-hi__sfh section.sum,
 .hs-hi__sfh section.tile.xs:has(>button[aria-expanded]),
 .hs-hi__sfh .sf-f:has(>select[id$="-h-topPriority"]),
 .hs-hi__sfh section.tile:has([id$="-h-consequenceRationale"]){display:none !important}
+</style><style>/*hs-rv-head (16 Dec 2026, user): on Review hide the top Preview CTA (the page already previews) and size the version control like the other header actions*/
+app-trend-create header .head-acts .hs-rv + button{display:none !important}
+app-trend-create header .head-acts .hs-rv__sel{font-size:12px !important;font-weight:500 !important;height:32px !important;line-height:30px !important;padding-top:0 !important;padding-bottom:0 !important}
+app-trend-create header .head-acts .hs-rv__lab{font-size:12px !important;font-weight:500 !important}
 </style></body>
 </html>
