@@ -830,19 +830,19 @@ function sfDom(E){var sf=E.el.querySelector(".sf"),tabs=sf&&sf.querySelector(":s
  var noun=(E.item&&E.item.type==="Opportunity")?"opportunity":"threat";
  var groups=TYS.map(function(t){return {t:t,rows:mine.filter(function(a){return (a.type||"Capability")===t})}}).filter(function(g){return g.rows.length});
  var unusedT=TYS.filter(function(t){return !groups.some(function(g){return g.t===t})});
- var h='<p class="hs-dt__hint">Which parts of the organisation does this '+noun+' affect? Pick a category, then add each affected subcategory within it and rate its magnitude.</p>'
-  +(groups.length?'<table class="hs-pm hs-dt__t hs-dtc"><caption class="hs-dtc__sr">Affected domains for this '+noun+', grouped by category</caption><thead><tr><th scope="col" class="c-cat">Category</th><th scope="col" class="c-dom">Subcategory</th><th scope="col" class="c-mag">Magnitude</th><th scope="col" class="c-act"><span class="sr-only">Actions</span></th></tr></thead>'
+ var h='<p class="hs-dt__hint">Which parts of the organisation does this '+noun+' affect? Pick a dimension, then add each affected entity within it and rate its magnitude.</p>'
+  +(groups.length?'<table class="hs-pm hs-dt__t hs-dtc"><caption class="hs-dtc__sr">Affected domains for this '+noun+', grouped by dimension</caption><thead><tr><th scope="col" class="c-cat">Dimension</th><th scope="col" class="c-dom">Entity</th><th scope="col" class="c-mag">Magnitude</th><th scope="col" class="c-act"><span class="sr-only">Actions</span></th></tr></thead>'
   +groups.map(function(g){var all=domOpts(g.t),gid="dtc-"+esc(k)+"-"+g.t;
     return '<tbody class="hs-dtc__g">'+g.rows.map(function(a,ri){var nm=a.area||"",m=MG.indexOf(a.magnitude)>=0?a.magnitude:"Not rated";
       var taken=g.rows.filter(function(x){return x!==a}).map(function(x){return x.area});var ops=all.filter(function(o){return o===nm||taken.indexOf(o)<0});if(nm&&ops.indexOf(nm)<0)ops=[nm].concat(ops);
       var mc=m==="High"?"m-hi":m==="Moderate"?"m-mo":m==="Low"?"m-lo":"m-na";
-      return '<tr class="hs-pm__r">'+(ri===0?'<th scope="rowgroup" class="c-cat" rowspan="'+(g.rows.length+1)+'" id="'+gid+'"><span class="hs-dtc__cat">'+g.t+'</span><span class="hs-dtc__n">'+g.rows.length+(g.rows.length===1?" subcategory":" subcategories")+'</span></th>':'')
-       +'<td><select class="hs-pm__cell'+(nm?"":" is-none")+'" data-dt-f="area" data-dt-k="'+esc(a.key)+'" aria-label="'+g.t+' subcategory"><option value=""'+(nm?"":" selected")+'>Choose a '+g.t.toLowerCase()+' subcategory</option>'+ops.map(function(o){return '<option'+(o===nm?" selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select></td>'
-       +'<td><select class="hs-pm__cell hs-pm__pill '+mc+'" data-dt-f="magnitude" data-dt-k="'+esc(a.key)+'" aria-label="Magnitude for '+esc(nm||g.t.toLowerCase()+" subcategory")+'">'+MG.map(function(o){return '<option'+(o===m?" selected":"")+'>'+o+'</option>'}).join("")+'</select></td>'
+      return '<tr class="hs-pm__r">'+(ri===0?'<th scope="rowgroup" class="c-cat" rowspan="'+(g.rows.length+1)+'" id="'+gid+'"><span class="hs-dtc__cat">'+g.t+'</span><span class="hs-dtc__n">'+g.rows.length+(g.rows.length===1?" entity":" entities")+'</span></th>':'')
+       +'<td><select class="hs-pm__cell'+(nm?"":" is-none")+'" data-dt-f="area" data-dt-k="'+esc(a.key)+'" aria-label="'+g.t+' entity"><option value=""'+(nm?"":" selected")+'>Choose a '+g.t.toLowerCase()+' entity</option>'+ops.map(function(o){return '<option'+(o===nm?" selected":"")+'>'+esc(o)+'</option>'}).join("")+'</select></td>'
+       +'<td><select class="hs-pm__cell hs-pm__pill '+mc+'" data-dt-f="magnitude" data-dt-k="'+esc(a.key)+'" aria-label="Magnitude for '+esc(nm||g.t.toLowerCase()+" entity")+'">'+MG.map(function(o){return '<option'+(o===m?" selected":"")+'>'+o+'</option>'}).join("")+'</select></td>'
        +'<td class="c-act"><button type="button" class="hs-pm__ib rm hs-dtc__rm" data-dt-rm="'+esc(a.key)+'" aria-label="Remove '+esc(nm?nm+" ("+g.t.toLowerCase()+")":"empty "+g.t.toLowerCase()+" row")+'" title="Remove"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg></button></td></tr>'}).join("")
-     +'<tr class="hs-dtc__addr"><td colspan="3"><button type="button" class="hs-pm__nb" data-dt-addt="'+g.t+'"'+(all.length&&g.rows.length>=all.length?' disabled title="All '+g.t.toLowerCase()+' subcategories are already added"':'')+'><span aria-hidden="true">+</span> Add '+g.t.toLowerCase()+' subcategory</button></td></tr></tbody>'}).join("")+'</table>'
-   :'<p class="hs-hi__empty">No affected domains for this '+noun+' yet. Add a category to start.</p>')
-  +'<div class="hs-dt__add">'+(unusedT.length?'<label class="hs-dt__link"><select class="hs-hi__sel hs-dtc__catsel" data-dt-cat="1" aria-label="Add a category"><option value="">+ Add a category…</option>'+unusedT.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select></label>':'')
+     +'<tr class="hs-dtc__addr"><td colspan="3"><button type="button" class="hs-pm__nb" data-dt-addt="'+g.t+'"'+(all.length&&g.rows.length>=all.length?' disabled title="All '+g.t.toLowerCase()+' entities are already added"':'')+'><span aria-hidden="true">+</span> Add '+g.t.toLowerCase()+' entity</button></td></tr></tbody>'}).join("")+'</table>'
+   :'<p class="hs-hi__empty">No affected domains for this '+noun+' yet. Add a dimension to start.</p>')
+  +'<div class="hs-dt__add">'+(unusedT.length?'<label class="hs-dt__link"><select class="hs-hi__sel hs-dtc__catsel" data-dt-cat="1" aria-label="Add a dimension"><option value="">+ Add a dimension…</option>'+unusedT.map(function(t){return '<option>'+t+'</option>'}).join("")+'</select></label>':'')
   +'</div>';
  if(!pn){pn=document.createElement("div");pn.className="hs-dt";pn.setAttribute("role","region");pn.setAttribute("aria-label","Affected domains");sf.appendChild(pn);
   pn.addEventListener("change",function(ev){ev.stopPropagation();var t=ev.target,f=t.getAttribute("data-dt-f"),key=t.getAttribute("data-dt-k");
@@ -1886,7 +1886,9 @@ html body app-trend-create.hs-an-mode .main>section.hs-rev-sum .hs-pv-content se
 (function(){
 var EB={"What is changing":"Description","Development assessed":"Future hypothesis","Recommended response":"Proposed course of action","What to monitor":"Monitoring indicators","Responses under way":"Actions in progress"};
 var HD={"Threats & opportunities":"Threats and opportunities","What it affects":"Affected domains","Claims and what supports them":"Which source supports which claim?"};
-var TH={"Domain":"Subcategory","Type":"Category"};
+var TH={"Domain":"Entity","Type":"Dimension","Subcategory":"Entity","Category":"Dimension"};
+var ED={"Assessment statement":"Future hypothesis","What specific future development are you evaluating?":"Based on the trend and available evidence, describe a specific future development you want to assess.","Analytical judgement":"Overall score","What it affects":"Affected domains","Threats & opportunities":"Threats and opportunities","Recommended response":"Recommended actions","What to monitor":"Monitoring indicators","Responses under way":"Actions in progress","Development assessed":"Future hypothesis"};
+var RAIL={"Response":"Organisational response"};
 var MAIN={"What it affects":"Affected domains","Threats & opportunities":"Threats and opportunities"};
 function swap(el,map){for(var n=el.firstChild;n;n=n.nextSibling){if(n.nodeType!==3)continue;var t=n.textContent,k=t.trim();if(k&&Object.prototype.hasOwnProperty.call(map,k)){var v=t.replace(k,map[k]);if(v!==t)n.textContent=v;}}}
 function fix(){
@@ -1897,6 +1899,8 @@ function fix(){
    else if(e.childNodes.length&&getComputedStyle(e).textTransform==="uppercase")swap(e,EB);});
  });
  document.querySelectorAll("app-trend-create .main .eyebrow,app-trend-create .main dt").forEach(function(e){swap(e,MAIN)});
+ document.querySelectorAll("app-trend-create table").forEach(function(tb){if(!/Magnitude/.test(tb.textContent)||tb.closest(".hs-dt"))return;tb.querySelectorAll("th").forEach(function(e){swap(e,TH)})});
+ document.querySelectorAll("app-trend-create:not(.hs-an-mode)").forEach(function(H){H.querySelectorAll(".main h2,.main h3,.main span,.main p,.main label,.main legend").forEach(function(e){if(e.children.length<=3)swap(e,ED)});H.querySelectorAll(".rail .st__copy b").forEach(function(e){swap(e,RAIL)})});
 }
 var t=0;function sch(){if(t)return;t=setTimeout(function(){t=0;fix();},40);}
 new MutationObserver(sch).observe(document.documentElement,{childList:true,subtree:true,characterData:true});sch();
