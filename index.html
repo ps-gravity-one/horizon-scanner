@@ -3705,7 +3705,7 @@ function render(h,force){
   if(p.__err)x+='<p class="hs-ppt-err" role="alert">'+E(p.__err)+'</p>';
   if(!tl.length)x+='<div class="hs-ppt-empty"><strong>No teams yet</strong><span>Teams are optional. Create one, then choose it in a participant’s Team cell.</span></div>';
   x+='<ul class="hs-ppt-grid">'+tl.map(function(t,i){var m=pl.filter(function(q){return q.team===t}),ld=g(function(){return s.leadOf(t)},""),hue=HUES[(function(n){var h=0;for(var j=0;j<n.length;j++)h=(h*31+n.charCodeAt(j))>>>0;return h})(t)%HUES.length];
-   return '<li class="hs-ppt-team" data-hs-hue="'+hue+'"><div class="hs-ppt-team__hd"><span class="hs-ppt-team__ic">'+UI+'</span><span class="hs-ppt-team__t"><strong>'+E(t)+'</strong><span>'+m.length+(m.length==1?" member":" members")+resp(s,t,m.length)+'</span></span>'+(m.length?(ld?'<span class="ds-chip ds-chip--sm ds-chip--neutral ds-chip--unfilled">Lead: '+E(ld)+'</span>':'<span class="ds-chip ds-chip--sm ds-chip--amber">No Team Lead</span>'):'<span class="ds-chip ds-chip--sm ds-chip--amber">Empty</span>')+'</div>'+(m.length?'<ul class="hs-ppt-mem">'+m.slice(0,6).map(function(q){return '<li>'+E(q.name)+(q.name===ld?' <span class="hs-ppt-lead">Team Lead</span>':'')+'</li>'}).join("")+(m.length>6?'<li class="hs-ppt-more">and '+(m.length-6)+' more</li>':'')+'</ul>':'<p class="hs-ppt-sub">Nobody yet. Choose this team in a participant’s Team cell.</p>')+'<div class="hs-ppt-team__ft"><button type="button" class="btn btn--sm" data-k="sh-'+i+'" data-show="'+E(t)+'">Show participants</button><button type="button" class="btn btn--sm" data-k="dt-'+i+'" data-det="'+E(t)+'">Team details</button></div></li>'}).join("")+
+   return '<li class="hs-ppt-team" data-hs-hue="'+hue+'"><div class="hs-ppt-team__hd"><span class="hs-ppt-team__ic">'+UI+'</span><span class="hs-ppt-team__t"><strong>'+E(t)+'</strong><span>'+m.length+(m.length==1?" member":" members")+resp(s,t,m.length)+'</span></span>'+(m.length?(ld?'<span class="ds-chip ds-chip--sm ds-chip--neutral ds-chip--unfilled">Lead: '+E(ld)+'</span>':'<span class="ds-chip ds-chip--sm ds-chip--amber">No Team Lead</span>'):'<span class="ds-chip ds-chip--sm ds-chip--amber">Empty</span>')+'</div>'+(m.length?'<ul class="hs-ppt-mem">'+m.slice(0,6).map(function(q){return '<li>'+E(q.name)+(q.name===ld?' <span class="hs-ppt-lead">Team Lead</span>':'')+'</li>'}).join("")+(m.length>6?'<li class="hs-ppt-more">and '+(m.length-6)+' more</li>':'')+'</ul>':'<p class="hs-ppt-sub">Nobody yet. Choose this team in a participant’s Team cell.</p>')+'<div class="hs-ppt-team__ft"><button type="button" class="btn btn--sm" data-k="sh-'+i+'" data-det="'+E(t)+'" data-tdt="pp">Participants</button><button type="button" class="btn btn--sm" data-k="dt-'+i+'" data-det="'+E(t)+'" data-tdt="ov">Team details</button></div></li>'}).join("")+
    (pl.length?'<li class="hs-ppt-team hs-ppt-team--solo"><div class="hs-ppt-team__hd"><span class="hs-ppt-team__ic">'+UI+'</span><span class="hs-ppt-team__t"><strong>On their own</strong><span>'+solo.length+(solo.length==1?" person":" people")+' with no team</span></span></div>'+(solo.length?'<ul class="hs-ppt-mem">'+solo.slice(0,6).map(function(q){return '<li>'+E(q.name)+'</li>'}).join("")+(solo.length>6?'<li class="hs-ppt-more">and '+(solo.length-6)+' more</li>':'')+'</ul>':'<p class="hs-ppt-sub">Everyone in the event is in a team.</p>')+(solo.length?'<div class="hs-ppt-team__ft"><button type="button" class="btn btn--sm" data-k="sh-none" data-show="__none">Show participants</button></div>':'')+'</li>':'')+'</ul>';
  } else {
   var notSent=pl.filter(function(q){return !iv[q.name]}).length,noMail=pl.filter(function(q){return !mail(q)}).length;
@@ -3725,7 +3725,7 @@ function act(h,e){var c=h.__hsPG,s=c.s,p=h.querySelector(".hs-ppt-p");
  if(e.type=="submit"){var v=(p.__tn||"").trim();c.tn.set(v);c.newTeam();var er=g(function(){return c.tErr()},"");p.__err=er;if(!er)p.__tn="";render(h,true);var i=p.querySelector('[data-k="tn"]');i&&i.focus();return}
  var b=e.target.closest("button");if(!b)return;var d=b.dataset;
  if(d.show!=null){go(h,"pt",false);if(d.show=="__none")c.setView("none");else c.setTeamView(d.show);var row=h.querySelector(".pg-scroll");row&&row.scrollIntoView({block:"nearest"});return}
- if(d.det!=null){c.details(d.det);return}
+ if(d.det!=null){window.__hsTdrTab&&window.__hsTdrTab(d.tdt||"ov");c.details(d.det);return}
  if(d.snd!=null){var o=inv();o[d.snd]={at:today()};setInv(o);try{c.toast.success("Invitation sent",d.snd+" has been sent the invitation.")}catch(_){}render(h,true);return}
  if(d.act=="all"){var o2=inv(),n=0;g(function(){return s.plist()},[]).forEach(function(q){if(!o2[q.name]&&mail(q)){o2[q.name]={at:today()};n++}});setInv(o2);try{c.toast.success("Invitations sent",n+(n==1?" participant":" participants")+" invited. The rest get theirs on launch.")}catch(_){}render(h,true)}
 }
@@ -3767,7 +3767,95 @@ function run(){document.querySelectorAll("app-trend-create.hs-an:not(.hs-an-mode
 var t=0;new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var n=ms[i].target;if(n.closest&&n.closest(".hs-cnav"))continue;if(!t)t=setTimeout(function(){t=0;try{run()}catch(_){}},60);return}}).observe(document.documentElement,{childList:true,subtree:true});setTimeout(run,300);
 })();
 </script>
-<style>/*sdz-design*/
+<style>/*hs-tdr*/
+.sd-body > .hs-tdr-tabs{margin:0 0 var(--spacing-xxl,16px)}
+.sd-body:not(.hs-tdr-edit) > app-setup-team-details{display:none!important}
+.sd-body > .hs-tdr-p[hidden]{display:none!important}
+.sd-body > .hs-tdr-p{display:grid;gap:var(--spacing-4xl,24px);padding:var(--spacing-xxl,16px);border:1px solid var(--global-border-subtle);border-radius:var(--corner-lg,12px);background:var(--global-surface-default,#fff);font-size:var(--text-md-size,14px);line-height:20px;color:var(--global-text-primary)}
+.hs-tdr-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--spacing-xxl,16px) var(--spacing-4xl,24px);margin:0}
+.hs-tdr-kv div{display:grid;gap:var(--spacing-xs,4px);align-content:start}
+.hs-tdr-kv dt,.hs-tdr-note h3{margin:0;font-size:var(--text-sm-size,12px);line-height:16px;font-weight:600;color:var(--global-text-secondary)}
+.hs-tdr-kv dd{margin:0;font-weight:500}
+.hs-tdr-sub{display:block;margin:0;font-size:var(--text-sm-size,12px);line-height:16px;font-weight:400;color:var(--global-text-secondary)}
+.hs-tdr-note{display:grid;gap:var(--spacing-xs,4px)}
+.hs-tdr-note p{margin:0;white-space:pre-wrap}
+.hs-tdr-muted{color:var(--global-text-tertiary)}
+.hs-tdr-ft{display:flex;gap:var(--spacing-md,8px);flex-wrap:wrap;padding-top:var(--spacing-xxl,16px);border-top:1px solid var(--global-border-subtle)}
+.hs-tdr-lead{margin:0;color:var(--global-text-secondary)}
+.hs-tdr-list{list-style:none;margin:0;padding:0;display:grid}
+.hs-tdr-list li{display:flex;align-items:center;gap:var(--spacing-md,8px);padding:var(--spacing-xl,12px) 0;border-top:1px solid var(--global-border-subtle)}
+.hs-tdr-list li:first-child{border-top:0;padding-top:0}
+.hs-tdr-who{flex:1;min-width:0;display:grid;gap:2px}
+.hs-tdr-who strong{font-weight:600}
+.hs-tdr-who span{font-size:var(--text-sm-size,12px);line-height:16px;color:var(--global-text-secondary)}
+.hs-tdr-add{display:flex;align-items:flex-end;gap:var(--spacing-md,8px)}
+.hs-tdr-add .field{flex:1;display:grid;gap:var(--spacing-md,8px);margin:0}
+.hs-tdr-add .btn{flex:none;height:44px}
+.hs-tdr-p > .hs-tdr-sub{margin-top:calc(var(--spacing-xxl,16px)*-1)}
+.hs-tdr-empty{display:grid;gap:var(--spacing-xs,4px);padding:var(--spacing-4xl,24px) var(--spacing-xxl,16px);border:1px dashed var(--global-border-default);border-radius:var(--corner-lg,12px);text-align:center;color:var(--global-text-secondary)}
+.hs-tdr-empty strong{color:var(--global-text-primary);font-weight:600}
+.hs-tdr-p .btn:focus-visible,.hs-tdr-tabs .ds-subtab:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+</style><script>/*hs-tdr (18 Dec 2026, user): Team details drawer has Overview, Participants and Edit details tabs*/
+(function(){
+var TAB="ov",LAST="";window.__hsTdrTab=function(t){TAB=t};
+function E(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function g(f,d){try{var v=f();return v==null?d:v}catch(e){return d}}
+function pg(){var h=document.querySelector("app-setup-people");return h&&h.__hsPG}
+function chOn(s){return g(function(){return s.mode()==="choose"},false)}
+function render(body,force){
+ var c=pg(),tdh=body.querySelector(":scope > app-setup-team-details");if(!c||!tdh)return;var s=c.s,t=g(function(){return s.detail()},"");if(!t)return;
+ if(t!==LAST){if(LAST)TAB=TAB||"ov";LAST=t}
+ var nav=body.querySelector(":scope > .hs-tdr-tabs");
+ if(!nav){nav=document.createElement("div");nav.className="ds-subtabs hs-tdr-tabs";nav.setAttribute("role","tablist");nav.setAttribute("aria-label","Team details");body.insertBefore(nav,body.firstChild);
+  nav.addEventListener("click",function(e){var b=e.target.closest("[data-td]");if(b)go(body,b.dataset.td,true)});
+  nav.addEventListener("keydown",function(e){if(!/Arrow(Left|Right)|Home|End/.test(e.key))return;var o=["ov","pp","ed"],i=o.indexOf(TAB),n=e.key=="Home"?0:e.key=="End"?2:(i+(e.key=="ArrowRight"?1:2))%3;e.preventDefault();go(body,o[n],true)})}
+ var pl=g(function(){return s.plist()},[]),tl=g(function(){return s.tlist()},[]),m=pl.filter(function(q){return q.team===t}),ld=g(function(){return s.leadOf(t)},"");
+ var nh=[["ov","Overview"],["pp","Participants",m.length],["ed","Edit details"]].map(function(x){var on=TAB==x[0];return '<button type="button" role="tab" id="hs-tdr-t-'+x[0]+'" aria-controls="hs-tdr-p" class="ds-subtab'+(on?" active is-active":"")+'" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'" data-td="'+x[0]+'">'+x[1]+(x[2]!=null?' <span class="ds-toggle__count">'+x[2]+'</span>':'')+'</button>'}).join("");
+ if(nav.__h!==nh){var hf=nav.contains(document.activeElement);nav.innerHTML=nh;nav.__h=nh;if(hf){var f0=nav.querySelector('[aria-selected="true"]');f0&&f0.focus()}}
+ body.classList.toggle("hs-tdr-edit",TAB=="ed");
+ if(TAB=="ed")tdh.setAttribute("role","tabpanel"),tdh.setAttribute("aria-labelledby","hs-tdr-t-ed");
+ var p=body.querySelector(":scope > .hs-tdr-p");
+ if(TAB=="ed"){if(p)p.hidden=true;return}
+ if(!p){p=document.createElement("section");p.className="card hs-tdr-p";p.id="hs-tdr-p";p.setAttribute("role","tabpanel");nav.after(p);p.addEventListener("click",function(e){act(body,e)});p.addEventListener("submit",function(e){e.preventDefault();act(body,e)})}
+ p.hidden=false;p.setAttribute("aria-labelledby","hs-tdr-t-"+TAB);
+ var x="",kind=g(function(){return c.kindOf(t)},"internal"),ta=tdh.querySelectorAll("textarea"),n1=ta[0]?ta[0].value.trim():"",n2=ta[1]?ta[1].value.trim():"";
+ if(TAB=="ov"){
+  var ext=m.filter(function(q){return q.ext}).length,ch=chOn(s),tr;
+  if(ch){var by=g(function(){return s.picksBy()},"Team"),pp=g(function(){return s.picksPer()},4),pre=g(function(){return s.teamTrends(t).length},0);tr=(by==="Team"?"Picks up to "+pp+(pp==1?" trend":" trends"):"Each member picks up to "+pp)+(pre?" · "+pre+" pre-assigned":"")+'<span class="hs-tdr-sub">Picks open when the event is live</span>'}
+  else{var a=g(function(){return s.teamTrends(t).length},0);tr=a?a+(a==1?" trend assigned":" trends assigned"):"No trends assigned yet"}
+  x+='<dl class="hs-tdr-kv"><div><dt>Team type</dt><dd>'+(kind==="external"?"External":"Internal")+'</dd></div>'
+   +'<div><dt>Team Lead</dt><dd>'+(m.length?(ld?E(ld):'<span class="ds-chip ds-chip--sm ds-chip--amber">No Team Lead</span>'):'<span class="hs-tdr-muted">Not set</span>')+'</dd></div>'
+   +'<div><dt>Members</dt><dd>'+m.length+(m.length?'<span class="hs-tdr-sub">'+(m.length-ext)+' internal · '+ext+' external</span>':'')+'</dd></div>'
+   +'<div><dt>Trends</dt><dd>'+tr+'</dd></div></dl>'
+   +'<div class="hs-tdr-note"><h3>Instructions for the team</h3><p'+(n1?'':' class="hs-tdr-muted"')+'>'+(n1?E(n1):"Not added")+'</p></div>'
+   +'<div class="hs-tdr-note"><h3>Instructions for the Team Lead</h3><p'+(n2?'':' class="hs-tdr-muted"')+'>'+(n2?E(n2):"Not added")+'</p></div>'
+   +'<div class="hs-tdr-ft"><button type="button" class="btn btn--sm" data-k="go-pp" data-go="pp">View participants</button><button type="button" class="btn btn--sm" data-k="go-ed" data-go="ed">Edit details</button></div>';
+ } else {
+  var others=pl.filter(function(q){return q.team!==t});
+  x+='<p class="hs-tdr-lead">'+m.length+(m.length==1?" member":" members")+(m.length?' · Team Lead: '+(ld?E(ld):"none"):"")+'</p>';
+  if(!m.length)x+='<div class="hs-tdr-empty"><strong>Nobody in this team yet</strong><span>Add a participant below.</span></div>';
+  else x+='<ul class="hs-tdr-list">'+m.map(function(q,i){var isL=q.name===ld;return '<li><span class="hs-tdr-who"><strong>'+E(q.name)+'</strong><span>'+E(q.org||"")+(q.org?" · ":"")+(q.ext?"External":"Internal")+'</span></span>'+(isL?'<span class="ds-chip ds-chip--sm ds-chip--neutral ds-chip--unfilled">Team Lead</span>':'<button type="button" class="btn btn--sm" data-k="ld-'+i+'" data-lead="'+E(q.name)+'" aria-label="Make '+E(q.name)+' the Team Lead">Make Team Lead</button>')+'<button type="button" class="btn btn--sm btn--ghost" data-k="rm-'+i+'" data-rm="'+E(q.name)+'" aria-label="Remove '+E(q.name)+' from '+E(t)+'">Remove</button></li>'}).join("")+'</ul>';
+  if(others.length)x+='<form class="hs-tdr-add" data-k="addf"><label class="field"><span class="field__label">Add a participant to this team</span><select class="input" data-k="addsel"><option value="">Choose a participant</option>'+others.map(function(q){return '<option value="'+E(q.name)+'"'+(p.__sel===q.name?" selected":"")+'>'+E(q.name)+' ('+(tl.indexOf(q.team)>=0?"now in "+E(q.team):"no team")+')</option>'}).join("")+'</select></label><button type="submit" class="btn" data-k="addb">Add to team</button></form>'
+   +'<p class="hs-tdr-sub">Adding someone from another team moves them here.</p>';
+  else x+='<p class="hs-tdr-sub">Everyone in the event is in this team. Add more people on the Participants tab.</p>';
+ }
+ var sig=TAB+"|"+t+"|"+x;if(!force&&p.__sig===sig)return;
+ var ae=document.activeElement,fk=ae&&p.contains(ae)?ae.getAttribute("data-k"):null;p.innerHTML=x;p.__sig=sig;
+ var sl=p.querySelector('[data-k="addsel"]');sl&&sl.addEventListener("change",function(){p.__sel=sl.value});
+ if(fk){var f=p.querySelector('[data-k="'+fk+'"]')||p.querySelector("button,select");f&&f.focus()}
+}
+function go(body,t,focus){TAB=t;render(body,true);if(focus){var b=body.querySelector('.hs-tdr-tabs [data-td="'+t+'"]');b&&b.focus()}}
+function act(body,e){var c=pg();if(!c)return;var s=c.s,t=g(function(){return s.detail()},""),p=body.querySelector(".hs-tdr-p");
+ if(e.type=="submit"){var v=p.__sel||"";if(!v){var sl=p.querySelector('[data-k="addsel"]');sl&&sl.focus();return}g(function(){var q=s.plist().find(function(x){return x.name===v});if(q&&g(function(){return c.inEvent(q)},true)===false)c.setIn(q,true);s.setTeam(v,t)});p.__sel="";try{c.toast.success("Added to team",v+" is now in "+t+".")}catch(_){}render(body,true);return}
+ var b=e.target.closest("button");if(!b)return;var d=b.dataset;
+ if(d.go){go(body,d.go,true);return}
+ if(d.lead){g(function(){c.toggleLead(t,d.lead)});render(body,true);var nb=p.querySelector("button");return}
+ if(d.rm){g(function(){s.setTeam(d.rm,"")});try{c.toast.success("Removed from team",d.rm+" is no longer in "+t+". They stay in the event.")}catch(_){}render(body,true);var f=p.querySelector(".hs-tdr-list button")||p.querySelector("select");f&&f.focus()}
+}
+var tm=0;function run(){var body=[].slice.call(document.querySelectorAll(".sd-body")).find(function(b){return b.querySelector(":scope > app-setup-team-details")});if(!body){if(LAST){LAST="";TAB="ov"}return}render(body,false)}
+new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=0;try{run()}catch(_){}},60)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]});
+})();
+</script><style>/*sdz-design*/
 /* SDZ design system: apply layer for the Horizon Scanning demo.
    /hs-design copies this file into index.html as the LAST <style> before </body>, replacing any earlier copy.
    The app already uses the SDZ token names (--global-*, --primary-*, --spacing-*, --corner-*, --text-*-size).
