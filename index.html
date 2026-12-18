@@ -3038,6 +3038,9 @@ function alx(h){var c=alComp(h);if(!c)return;var box=c.querySelector(":scope>.hs
  var sig=JSON.stringify([S.al(),S.tlist(),S.plist().map(function(p){return p.name+"|"+p.team}),S.leads(),AL.tab,AL.team,AL.st,AL.q,AL.dir,AL.page,AL.sel,ptOk,AL.sumOpen,AL.open,AL.fopen,alMode(S)]);
  var MD=alMode(S),NC=MD.ch?6:5;box.classList.toggle("is-ch",MD.ch);
  if(box.__sig===sig)return;box.__sig=sig;
+ /*hs-alx-keepscroll: re-rendering the rows used to collapse the table box for a moment, so the page jumped to the top; hold its height and put every scroll position back (peer report, 18 Dec 2026)*/var KS=[],wr0=box.querySelector(".hs-alx-wrap");for(var pe=box.parentElement;pe;pe=pe.parentElement){if(pe.scrollTop)KS.push([pe,pe.scrollTop])}if(document.scrollingElement&&document.scrollingElement.scrollTop)KS.push([document.scrollingElement,document.scrollingElement.scrollTop]);if(wr0){KS.push([wr0,wr0.scrollTop]);wr0.style.minHeight=wr0.getBoundingClientRect().height+"px"}
+ try{alxBody(h,c,box,S,st,ptOk)}finally{if(wr0)wr0.style.minHeight="";KS.forEach(function(k){if(k[0].scrollTop!==k[1])k[0].scrollTop=k[1]})}}
+function alxBody(h,c,box,S,st,ptOk){var d=alData(c);var MD=alMode(S),NC=MD.ch?6:5;
  var ae=document.activeElement,fk=ae&&box.contains(ae)?ae.getAttribute("data-k"):null;
  /* sub-steps */
  var steps=[["pt","Participants and teams",ptOk],["ar","Allocation rules",true],["al","Allocate trends",false]];
@@ -3854,6 +3857,18 @@ function act(body,e){var c=pg();if(!c)return;var s=c.s,t=g(function(){return s.d
 }
 var tm=0;function run(){var body=[].slice.call(document.querySelectorAll(".sd-body")).find(function(b){return b.querySelector(":scope > app-setup-team-details")});if(!body){if(LAST){LAST="";TAB="ov"}return}render(body,false)}
 new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=0;try{run()}catch(_){}},60)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class"]});
+})();
+</script><script>/*hs-keepscroll (18 Dec 2026, user): expanding or collapsing a group keeps the page where it is*/
+(function(){
+function scrollers(el){var a=[];for(var e=el.parentElement;e;e=e.parentElement){var c=getComputedStyle(e);if(/(auto|scroll)/.test(c.overflowY)&&e.scrollHeight>e.clientHeight)a.push([e,e.scrollTop])}var d=document.scrollingElement;if(d)a.push([d,d.scrollTop]);return a}
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("app-event-setup [aria-expanded], app-event-setup [data-al-gall]");if(!b||b.closest(".sd-shell"))return;
+ var keep=scrollers(b),until=performance.now()+400;
+ function fix(){keep.forEach(function(k){if(k[0].isConnected&&Math.abs(k[0].scrollTop-k[1])>1)k[0].scrollTop=k[1]})}
+ function onUser(){until=0}
+ window.addEventListener("wheel",onUser,{once:true,passive:true});window.addEventListener("keydown",onUser,{once:true});
+ (function loop(){if(performance.now()>until)return;fix();requestAnimationFrame(loop)})();
+ setTimeout(function(){if(until)fix()},0);setTimeout(function(){if(until)fix()},120)
+},true);
 })();
 </script><style>/*sdz-design*/
 /* SDZ design system: apply layer for the Horizon Scanning demo.
